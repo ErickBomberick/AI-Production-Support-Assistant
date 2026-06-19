@@ -105,6 +105,43 @@ async function updateTicketStatus(ticketId, status) {
     }
 }
 
+async function loadTicketDetails(ticketId) {
+    try {
+        const response = await fetch(`/tickets/${ticketId}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Eroare la încărcarea ticketului.");
+        }
+
+        const ticket = data.ticket;
+
+        const analysis = {
+            category: ticket.category,
+            priority: ticket.priority,
+            team: ticket.team,
+            confidence: ticket.confidence,
+            customer_impact: ticket.customer_impact,
+            likely_cause: ticket.likely_cause,
+            missing_information: ticket.missing_information,
+            recommended_actions: ticket.recommended_actions,
+            internal_summary: ticket.internal_summary,
+            customer_reply: ticket.customer_reply,
+        };
+
+        renderAnalysis(analysis);
+
+        titleInput.value = ticket.title || "";
+        moduleInput.value = ticket.affected_module || "";
+        descriptionInput.value = ticket.description || "";
+        logInput.value = ticket.error_log || "";
+
+        statusBox.textContent = `Ticketul #${ticketId} a fost încărcat din istoric.`;
+    } catch (error) {
+        statusBox.textContent = error.message;
+    }
+}
+
 async function loadTickets() {
     try {
         const response = await fetch("/tickets");
@@ -127,6 +164,10 @@ async function loadTickets() {
         data.tickets.forEach((ticket) => {
             const item = document.createElement("div");
             item.className = "ticket-item";
+
+            item.addEventListener("click", async () => {
+                await loadTicketDetails(ticket.id);
+            });
 
             const title = document.createElement("div");
             title.className = "ticket-title";
@@ -151,21 +192,29 @@ async function loadTickets() {
 
             const statuses = ["new", "in_review", "escalated", "resolved"];
 
-            ["new", "in_review", "escalated", "resolved"].forEach((status) => {
+            statuses.forEach((status) => {
                 const option = document.createElement("option");
                 option.value = status;
                 option.textContent = status;
+
+                if (status === ticket.status) {
+                    option.selected = true;
+                }
+
                 statusSelect.appendChild(option);
-            });
+        });
 
-            statusSelect.value = ticket.status || "new";
+        statusSelect.addEventListener("change", async (event) => {
+            event.stopPropagation();
+            await updateTicketStatus(ticket.id, statusSelect.value);
+        });
 
-            statusSelect.addEventListener("change", async () => {
-                await updateTicketStatus(ticket.id, statusSelect.value);
-            });
+        statusSelect.addEventListener("click", (event) => {
+            event.stopPropagation();
+        });
 
-            statusRow.appendChild(statusLabel);
-            statusRow.appendChild(statusSelect);
+        statusRow.appendChild(statusLabel);
+        statusRow.appendChild(statusSelect);
 
             const date = document.createElement("div");
             date.className = "ticket-date";

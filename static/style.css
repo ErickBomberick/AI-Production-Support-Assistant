@@ -266,3 +266,21 @@ button:disabled {
     color: #e5e7eb;
     border: 1px solid #475569;
 }
+.ticket-item {
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.ticket-item:hover {
+    background: rgba(59, 130, 246, 0.08);
+    border-radius: 10px;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+.ticket-title::after {
+    content: "  · click pentru detalii";
+    color: #64748b;
+    font-weight: 400;
+    font-size: 13px;
+}
