@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Production Support Assistant</title>
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+    <div class="app">
+        <header class="hero">
+            <p class="badge">AI Support Workflow</p>
+            <h1>AI Production Support Assistant</h1>
+            <p class="subtitle">
+                Analizează tichete de suport, loguri și erori de producție. Generează prioritate, categorie,
+                cauză probabilă, pași recomandați și răspuns către client.
+            </p>
+        </header>
+
+        <main class="layout">
+            <section class="card form-card">
+                <h2>Ticket details</h2>
+
+                <label for="titleInput">Titlu ticket</label>
+                <input
+                    id="titleInput"
+                    type="text"
+                    placeholder="Ex: Eroare la generarea facturii lunare"
+                />
+
+                <label for="moduleInput">Modul afectat</label>
+                <input
+                    id="moduleInput"
+                    type="text"
+                    placeholder="Ex: Billing, CRM, Login, Reports"
+                />
+
+                <label for="descriptionInput">Descriere problemă</label>
+                <textarea
+                    id="descriptionInput"
+                    placeholder="Descrie problema raportată de client..."
+                ></textarea>
+
+                <label for="logInput">Error log / mesaj tehnic</label>
+                <textarea
+                    id="logInput"
+                    placeholder="Ex: 500 Internal Server Error - NullReferenceException..."
+                ></textarea>
+
+                <button id="analyzeButton">Analyze ticket</button>
+
+                <div id="statusBox" class="status"></div>
+            </section>
+            
+            <section class="card history-card">
+                <h2>Ticket history</h2>
+                <p class="muted">Tichetele analizate și salvate local în SQLite.</p>
+                <div id="ticketsList" class="ticket-list empty">
+                    Nu există tichete analizate încă.
+                </div>
+            </section>
+
+            <section class="card result-card">
+                <h2>Analysis</h2>
+
+                <div id="loadingBox" class="loading hidden">Se analizează ticketul...</div>
+
+                <div class="summary-grid">
+                    <div class="metric">
+                        <span>Category</span>
+                        <strong id="categoryValue">-</strong>
+                    </div>
+                    <div class="metric">
+                        <span>Priority</span>
+                        <strong id="priorityValue">-</strong>
+                    </div>
+                    <div class="metric">
+                        <span>Team</span>
+                        <strong id="teamValue">-</strong>
+                    </div>
+                    <div class="metric">
+                        <span>Confidence</span>
+                        <strong id="confidenceValue">-</strong>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Customer impact</h3>
+                    <p id="impactValue" class="text-box empty">Rezultatul va apărea aici.</p>
+                </div>
+
+                <div class="section">
+                    <h3>Likely cause</h3>
+                    <p id="causeValue" class="text-box empty">Rezultatul va apărea aici.</p>
+                </div>
+
+                <div class="section">
+                    <h3>Missing information</h3>
+                    <ul id="missingInfoList" class="list-box empty">
+                        <li>Rezultatul va apărea aici.</li>
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <h3>Recommended actions</h3>
+                    <ul id="actionsList" class="list-box empty">
+                        <li>Rezultatul va apărea aici.</li>
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <h3>Internal summary</h3>
+                    <p id="internalSummaryValue" class="text-box empty">Rezultatul va apărea aici.</p>
+                </div>
+
+                <div class="section">
+                    <h3>Customer reply</h3>
+                    <p id="customerReplyValue" class="text-box empty">Rezultatul va apărea aici.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
