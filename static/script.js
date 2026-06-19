@@ -82,6 +82,29 @@ function renderAnalysis(analysis) {
     setList(actionsList, analysis.recommended_actions);
 }
 
+async function updateTicketStatus(ticketId, status) {
+    try {
+        const response = await fetch(`/tickets/${ticketId}/status`, {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ status }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Eroare la actualizarea statusului.");
+        }
+
+        statusBox.textContent = `Statusul ticketului #${ticketId} a fost actualizat la ${status}.`;
+        await loadTickets();
+    } catch (error) {
+        statusBox.textContent = error.message;
+    }
+}
+
 async function loadTickets() {
     try {
         const response = await fetch("/tickets");
@@ -116,13 +139,43 @@ async function loadTickets() {
                 `Team: ${ticket.team || "-"} | ` +
                 `Category: ${ticket.category || "-"}`;
 
+            const statusRow = document.createElement("div");
+            statusRow.className = "ticket-status-row";
+
+            const statusLabel = document.createElement("span");
+            statusLabel.className = "ticket-status-label";
+            statusLabel.textContent = "Status: ";
+
+            const statusSelect = document.createElement("select");
+            statusSelect.className = "ticket-status-select";
+
+            const statuses = ["new", "in_review", "escalated", "resolved"];
+
+            ["new", "in_review", "escalated", "resolved"].forEach((status) => {
+                const option = document.createElement("option");
+                option.value = status;
+                option.textContent = status;
+                statusSelect.appendChild(option);
+            });
+
+            statusSelect.value = ticket.status || "new";
+
+            statusSelect.addEventListener("change", async () => {
+                await updateTicketStatus(ticket.id, statusSelect.value);
+            });
+
+            statusRow.appendChild(statusLabel);
+            statusRow.appendChild(statusSelect);
+
             const date = document.createElement("div");
             date.className = "ticket-date";
             date.textContent = ticket.created_at || "";
 
             item.appendChild(title);
             item.appendChild(meta);
+            item.appendChild(statusRow);
             item.appendChild(date);
+
             ticketsList.appendChild(item);
         });
     } catch (error) {
@@ -179,3 +232,4 @@ async function analyzeTicket() {
 analyzeButton.addEventListener("click", analyzeTicket);
 
 loadTickets();
+

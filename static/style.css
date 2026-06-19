@@ -245,3 +245,24 @@ button:disabled {
     font-size: 13px;
     margin-top: 4px;
 }
+.ticket-status-row {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ticket-status-label {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.ticket-status-select {
+    width: auto;
+    min-width: 130px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #020617;
+    color: #e5e7eb;
+    border: 1px solid #475569;
+}

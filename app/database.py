@@ -37,10 +37,21 @@ def init_db() -> None:
             recommended_actions TEXT,
             internal_summary TEXT,
             customer_reply TEXT,
+            status TEXT DEFAULT 'new',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
         """
     )
+    cursor.execute("PRAGMA table_info(tickets)")
+    columns = [column["name"] for column in cursor.fetchall()]
+
+    if "status" not in columns:
+        cursor.execute(
+            """
+            ALTER TABLE tickets
+            ADD COLUMN status TEXT DEFAULT 'new'
+            """
+        )
 
     connection.commit()
     connection.close()
@@ -116,6 +127,7 @@ def get_tickets() -> list[dict[str, Any]]:
             priority,
             team,
             confidence,
+            status,
             created_at
         FROM tickets
         ORDER BY id DESC
@@ -153,3 +165,26 @@ def get_ticket_by_id(ticket_id: int) -> dict[str, Any] | None:
     ticket["recommended_actions"] = json.loads(ticket["recommended_actions"] or "[]")
 
     return ticket
+
+def update_ticket_status(ticket_id: int, status: str) -> dict[str, Any] | None:
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        UPDATE tickets
+        SET status = ?
+        WHERE id = ?
+        """,
+        (status, ticket_id),
+    )
+
+    updated_rows = cursor.rowcount
+
+    connection.commit()
+    connection.close()
+
+    if updated_rows == 0:
+        return None
+
+    return get_ticket_by_id(ticket_id)

@@ -1,11 +1,17 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from pydantic import BaseModel
 from app.ai import analyze_support_ticket
 
-from app.database import get_ticket_by_id, get_tickets, init_db, save_ticket_analysis
+from app.database import (
+    get_ticket_by_id,
+    get_tickets,
+    init_db,
+    save_ticket_analysis,
+    update_ticket_status,
+)
 
 app = FastAPI(
     title="AI Production Support Assistant",
@@ -22,6 +28,9 @@ class TicketAnalyzeRequest(BaseModel):
     description: str
     error_log: str | None = None
     affected_module: str | None = None
+
+class TicketStatusUpdateRequest(BaseModel):
+    status: str
 
 
 @app.get("/")
@@ -100,6 +109,28 @@ def list_tickets():
 @app.get("/tickets/{ticket_id}")
 def get_ticket(ticket_id: int):
     ticket = get_ticket_by_id(ticket_id)
+
+    if ticket is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Ticketul nu a fost găsit."
+        )
+
+    return {
+        "ticket": ticket
+    }
+
+@app.patch("/tickets/{ticket_id}/status")
+def update_status(ticket_id: int, request: TicketStatusUpdateRequest):
+    allowed_statuses = ["new", "in_review", "escalated", "resolved"]
+
+    if request.status not in allowed_statuses:
+        raise HTTPException(
+            status_code=400,
+            detail="Status invalid. Folosește: new, in_review, escalated sau resolved."
+        )
+
+    ticket = update_ticket_status(ticket_id, request.status)
 
     if ticket is None:
         raise HTTPException(
